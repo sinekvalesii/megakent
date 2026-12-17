@@ -1,6 +1,6 @@
 # MEGAKENT — İstanbul Şehir Yönetimi
 
-İstanbul'un 39 ilçesini temel alan, 3D harita üzerinde çalışan şehir yönetimi ve strateji simülasyonu. Ulaşım, trafik, konut ve deprem dönüşümü, su yönetimi, yeşil alan, çevre, sosyal hizmetler, bütçe, kurum teklifleri ve seçim döngüsü tek bir oynanabilir deneyimde birleşir.
+İstanbul'un 39 ilçesini temel alan, Marmara kıyı ve liman atmosferini öne çıkaran 3D şehir yönetimi ve strateji simülasyonu. Ulaşım, trafik, konut ve deprem dönüşümü, su yönetimi, yeşil alan, çevre, sosyal hizmetler, bütçe, kurum teklifleri ve seçim döngüsü tek bir oynanabilir deneyimde birleşir.
 
 ## Oyunu çalıştırma
 
@@ -12,7 +12,7 @@ python3 -m http.server 8000
 
 Ardından `http://localhost:8000` adresini aç.
 
-İlk açılışta Three.js modülleri ve yazı tipleri ücretsiz CDN üzerinden yüklenir; bu nedenle ilk yükleme için internet bağlantısı gerekir. Oyun içi ilerleme tarayıcının `localStorage` alanına otomatik kaydedilir.
+İlk açılışta Three.js modülleri ücretsiz CDN üzerinden yüklenir; bu nedenle ilk yükleme için internet bağlantısı gerekir. Oyun içi ilerleme tarayıcının `localStorage` alanına otomatik kaydedilir.
 
 ## GitHub Pages ile yayınlama
 
@@ -55,6 +55,27 @@ Kaynakta değişiklik yaptıktan sonra:
 ```bash
 python3 kaynak/build.py
 ```
+
+## Görsel ve performans hedefleri
+
+- Marmara kıyı şeridi, deniz, Ambarlı–Haydarpaşa–Tuzla liman/tersane odakları ve konteyner terminalleri 3B sahneye eklendi. Terminal ekipmanları görsel simülasyondur; gerçek tesis yerleşim planı veya mühendislik modeli değildir.
+- Kalite otomatik olarak cihaz sınıfına göre seçilir. Düşük profilde daha az bina/ağaç, düşük piksel oranı ve 30 FPS hedefi; orta profilde 40 FPS; yüksek profilde 60 FPS hedefi kullanılır.
+- Nesneler instanced mesh ile çizilir; gölgeler varsayılan olarak kapalıdır. Bu tercih düşük ve orta sınıf GPU'larda yükü azaltır.
+- Gerçek performans cihaz, tarayıcı, GPU sürücüsü ve ısınmaya bağlıdır. “Her sistemde kusursuz” garantisi verilemez; düşük kalite profili uyumluluk ve akıcılık için tasarlanmıştır.
+
+## Veri kaynakları ve doğruluk
+
+- İlçe nüfusları: TÜİK, 31 Aralık 2025 ADNKS sonuçları. İstanbul toplamı 15.754.053 olarak alınmıştır. İlçe değerleri 2025 tablosuyla eşleştirilmiştir.
+- İlçe sınırları: projedeki `kaynak/districts.json` içindeki geometri. Bu sürümde geometriye ait özgün indirme kaynağı ve lisans metaverisi doğrulanamadığı için resmî kadastro sınırı olarak sunulmaz.
+- Deprem tehlikesi: AFAD Türkiye Deprem Tehlike Haritası yalnızca referans kaynaktır. Oyun içi risk ve dönüşüm puanları resmî parsel/zemin etüdü değildir.
+- Liman adları ve coğrafi referanslar: Ambarlı, Haydarpaşa ve Tuzla. Konteyner sahaları, vinçler ve gemiler görsel temsildir.
+- Trafik akışı, bina yoğunluğu/yükseklikleri, ekonomik göstergeler ve yatırım sonuçları oyun simülasyonudur; canlı sensör verisi değildir.
+
+Resmî ve lisans bilgileri:
+- TÜİK ADNKS 2025: https://veriportali.tuik.gov.tr/Bulten/Index?p=Adrese-Dayali-Nufus-Kayit-Sistemi-Sonuclari-2025-53899
+- İBB Açık Veri Portalı: https://data.ibb.gov.tr/
+- AFAD Türkiye Deprem Tehlike Haritası: https://afad.gov.tr/turkiye-deprem-tehlike-haritasi
+- OpenStreetMap lisansı: https://www.openstreetmap.org/copyright/en
 
 ## Model ve doğruluk notu
 

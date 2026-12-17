@@ -249,7 +249,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const GEO=JSON.parse($('#geo').textContent);
 const P=(lat,lon)=>[(lon-28.98)*840.15,-(lat-41.05)*1110];
 const IST_TOTAL=15754053;
-const POP={Adalar:16000,Arnavutköy:350000,Ataşehir:414000,Avcılar:442000,Bağcılar:716000,Bahçelievler:565000,Bakırköy:219000,Başakşehir:520000,Bayrampaşa:263000,Beşiktaş:166000,Beykoz:240000,Beylikdüzü:410000,Beyoğlu:220000,Büyükçekmece:280000,Çatalca:80000,Çekmeköy:305000,Esenler:425000,Esenyurt:1003905,Eyüpsultan:425000,Fatih:355000,Gaziosmanpaşa:478000,Güngören:280000,Kadıköy:465000,Kağıthane:455000,Kartal:478000,Küçükçekmece:790000,Maltepe:527000,Pendik:755000,Sancaktepe:500000,Sarıyer:340000,Silivri:225000,Sultanbeyli:360000,Sultangazi:540000,Şile:46000,Şişli:262000,Tuzla:313865,Ümraniye:730000,Üsküdar:515000,Zeytinburnu:280000};
+const POP={Adalar:17489,Arnavutköy:358469,Ataşehir:412125,Avcılar:440663,Bağcılar:707635,Bahçelievler:539035,Bakırköy:218204,Başakşehir:536797,Bayrampaşa:272978,Beşiktaş:165895,Beykoz:246833,Beylikdüzü:422988,Beyoğlu:215991,Büyükçekmece:283239,Çatalca:81143,Çekmeköy:315959,Esenler:419878,Esenyurt:1003905,Eyüpsultan:425216,Fatih:351786,Gaziosmanpaşa:478395,Güngören:251242,Kadıköy:458573,Kağıthane:446420,Kartal:475630,Küçükçekmece:785270,Maltepe:525044,Pendik:752033,Sancaktepe:507500,Sarıyer:344883,Silivri:240029,Sultanbeyli:378908,Sultangazi:529306,Şile:50090,Şişli:261959,Tuzla:313865,Ümraniye:728913,Üsküdar:514294,Zeytinburnu:275471};
 const EXACT={Esenyurt:1,Tuzla:1};
 const JOB={Adalar:.3,Arnavutköy:3.6,Ataşehir:6,Avcılar:3,Bağcılar:5,Bahçelievler:4,Bakırköy:6,Başakşehir:6,Bayrampaşa:3.5,Beşiktaş:9,Beykoz:2,Beylikdüzü:4,Beyoğlu:6.5,Büyükçekmece:2.5,Çatalca:1.4,Çekmeköy:2,Esenler:3,Esenyurt:4,Eyüpsultan:4,Fatih:8.5,Gaziosmanpaşa:2.5,Güngören:3,Kadıköy:6.5,Kağıthane:5,Kartal:4,Küçükçekmece:5,Maltepe:3.5,Pendik:4,Sancaktepe:2.5,Sarıyer:6.5,Silivri:2,Sultanbeyli:1.5,Sultangazi:2,Şile:.6,Şişli:9.5,Tuzla:5.5,Ümraniye:6,Üsküdar:4.5,Zeytinburnu:4};
 const OWN={Adalar:.05,Arnavutköy:.5,Ataşehir:.74,Avcılar:.56,Bağcılar:.48,Bahçelievler:.6,Bakırköy:.8,Başakşehir:.68,Bayrampaşa:.55,Beşiktaş:.78,Beykoz:.66,Beylikdüzü:.72,Beyoğlu:.46,Büyükçekmece:.66,Çatalca:.62,Çekmeköy:.66,Esenler:.42,Esenyurt:.5,Eyüpsultan:.6,Fatih:.46,Gaziosmanpaşa:.47,Güngören:.52,Kadıköy:.74,Kağıthane:.55,Kartal:.64,Küçükçekmece:.56,Maltepe:.66,Pendik:.6,Sancaktepe:.56,Sarıyer:.78,Silivri:.66,Sultanbeyli:.42,Sultangazi:.44,Şile:.6,Şişli:.66,Tuzla:.64,Ümraniye:.62,Üsküdar:.66,Zeytinburnu:.52};
@@ -493,11 +493,17 @@ function load(){try{const s=localStorage.getItem('megakent.save.v1');return s?JS
 /* ================= 3D SAHNE ================= */
 const canvas=$('#c');
 const isPhone=matchMedia('(max-width:760px)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
-let QUAL=(()=>{try{return localStorage.getItem('megakent.q')||(isPhone?'orta':'yuksek');}catch(e){return isPhone?'orta':'yuksek';}})();
-const QS={dusuk:{pr:1,sh:false,bld:3500,tree:1500,car:900,tex:1024},orta:{pr:1.5,sh:false,bld:6500,tree:2600,car:1500,tex:2048},yuksek:{pr:2,sh:true,bld:10000,tree:4000,car:2200,tex:2048}};
-const Q=QS[QUAL];
-const ren=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-ren.setPixelRatio(Math.min(devicePixelRatio,Q.pr));ren.setSize(innerWidth,innerHeight,false);
+const hwCores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;
+const autoQuality=(isPhone||hwCores<=4||mem<=4)?'dusuk':(hwCores<=8||mem<=8?'orta':'yuksek');
+let QUAL=(()=>{try{return localStorage.getItem('megakent.q')||autoQuality;}catch(e){return autoQuality;}})();
+const QS={
+ dusuk:{pr:.75,sh:false,bld:1700,tree:650,car:350,tex:768,fps:30,aa:false},
+ orta:{pr:1,sh:false,bld:3600,tree:1300,car:700,tex:1024,fps:40,aa:false},
+ yuksek:{pr:1.5,sh:false,bld:6500,tree:2400,car:1200,tex:1536,fps:60,aa:true}
+};
+const Q=QS[QUAL]||QS.dusuk;
+const ren=new THREE.WebGLRenderer({canvas,antialias:Q.aa,powerPreference:'high-performance',stencil:false,depth:true,preserveDrawingBuffer:false});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,Q.pr));ren.setSize(innerWidth,innerHeight,false);
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.outputColorSpace=THREE.SRGBColorSpace;
 ren.shadowMap.enabled=Q.sh;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
@@ -505,7 +511,7 @@ const cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.3,9000);
 cam.position.set(260,520,700);
 const ctl=new MapControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.32;ctl.minDistance=4;ctl.maxDistance=1500;ctl.target.set(0,0,40);ctl.zoomSpeed=1.1;ctl.screenSpacePanning=false;
 const hemi=new THREE.HemisphereLight(0xcfe6ff,0x3a3428,.85);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.castShadow=Q.sh;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.4;scene.add(sun);scene.add(sun.target);
+const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.castShadow=Q.sh;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;sun.shadow.normalBias=.4;scene.add(sun);scene.add(sun.target);
 const amb=new THREE.AmbientLight(0x8899aa,.25);scene.add(amb);
 scene.fog=new THREE.Fog(0xa9c3d3,900,3200);
 
@@ -561,7 +567,56 @@ async function buildWorld(){
  await step(64,'Otoyollar, köprüler ve tüneller…');buildRoads();
  await step(76,'Raylı sistem ve vapur hatları…');buildLines();
  buildLandmarks();
+ buildHarbors();
 }
+
+/* ================= MARMARA LİMANLARI =================
+   Liman yerleşimleri coğrafi referans noktalarıdır; terminal içi
+   ekipman ve konteyner yoğunluğu görsel simülasyondur. */
+function buildHarbors(){
+ const root=new THREE.Group();root.name='Marmara liman ve tersane alanları';scene.add(root);
+ const padG=new THREE.BoxGeometry(1,1,1),contG=new THREE.BoxGeometry(1,1,1);
+ const padM=new THREE.MeshStandardMaterial({color:0x777b78,roughness:.94});
+ const contM=[0x9b493d,0xc18a43,0x3d6578,0x657b63,0x9a9da0].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.78}));
+ const steel=new THREE.MeshStandardMaterial({color:0x52616a,metalness:.62,roughness:.48});
+ const shipM=new THREE.MeshStandardMaterial({color:0x263e4d,metalness:.35,roughness:.55});
+ const sites=[
+  {name:'Ambarlı',lat:40.97,lon:28.68,angle:-.12,rows:5,cols:10},
+  {name:'Haydarpaşa',lat:40.997,lon:29.02,angle:.16,rows:3,cols:7},
+  {name:'Tuzla',lat:40.82,lon:29.30,angle:-.22,rows:4,cols:8}
+ ];
+ for(const site of sites){
+  const [x,z]=P(site.lat,site.lon),g=new THREE.Group();g.position.set(x,.55,z);g.rotation.y=site.angle;root.add(g);
+  const pad=new THREE.Mesh(padG,padM);pad.scale.set(site.cols*2.35,.12,site.rows*3.2);pad.position.set(0,0,0);g.add(pad);
+  for(let r=0;r<site.rows;r++)for(let c=0;c<site.cols;c++){
+   const h=1.25+(rand()>.72?1.25:0),o=new THREE.Object3D();
+   o.position.set((c-(site.cols-1)/2)*2.05,.12+h/2,(r-(site.rows-1)/2)*2.65);
+   o.scale.set(1.75,h,2.25);o.rotation.y=(rand()-.5)*.018;o.updateMatrix();
+  }
+  // İki ayaklı portal vinç; sınırlı sayıda mesh, ortak geometri.
+  const beam=new THREE.BoxGeometry(1,1,1);
+  const addBeam=(xx,yy,zz,sx,sy,sz)=>{const m=new THREE.Mesh(beam,steel);m.position.set(xx,yy,zz);m.scale.set(sx,sy,sz);g.add(m);};
+  for(let k=0;k<2;k++){const zz=(k-.5)*site.rows*3.2;
+   addBeam(-site.cols*1.0,5,zz,.48,10,.48);addBeam(site.cols*1.0,5,zz,.48,10,.48);
+   addBeam(0,10.1,zz,site.cols*2.15,.55,.55);
+   addBeam(0,8.7,zz,site.cols*1.65,.18,.18);
+  }
+  addBeam(0,9.6,0,.38,1.2,.38);
+  // Kıyıdan açıkta bir yük gemisi: görsel ölçekte, simülasyon nesnesi.
+  const ship=new THREE.Group();ship.position.set(x+site.rows*5.2,.25,z+site.cols*1.2);ship.rotation.y=site.angle+.35;root.add(ship);
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(9,.8,2.2),shipM);hull.position.y=.45;ship.add(hull);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(6,.7,1.9),contM[2]);deck.position.set(-.2,1.15,0);ship.add(deck);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.8),new THREE.MeshStandardMaterial({color:0xd9dedb}));cabin.position.set(3,1.5,0);ship.add(cabin);
+ }
+sites.forEach(site=>{
+   const [x,z]=P(site.lat,site.lon),g=new THREE.Group();g.position.set(x,.55,z);g.rotation.y=site.angle;root.add(g);
+   const arr=[];for(let r=0;r<site.rows;r++)for(let c=0;c<site.cols;c++){const o=new THREE.Object3D(),h=1.25+(rand()>.72?1.25:0);o.position.set((c-(site.cols-1)/2)*2.05,.12+h/2,(r-(site.rows-1)/2)*2.65);o.scale.set(1.75,h,2.25);o.updateMatrix();arr.push({m:o.matrix,mat:contM[Math.floor(rand()*contM.length)]});}
+   const mats=[...new Set(arr.map(a=>a.mat))];
+   for(const mat of mats){const list=arr.filter(a=>a.mat===mat),mesh=new THREE.InstancedMesh(contG,mat,list.length);list.forEach((a,i)=>mesh.setMatrixAt(i,a.m));mesh.instanceMatrix.needsUpdate=true;g.add(mesh);}
+  });
+ WORLD.harbors=root;
+}
+
 const WORLD={};
 function winTex(rows,cols,glass){const c=cvs(64,256),x=c.getContext('2d');x.fillStyle=glass?'#9fb3bf':'#e4dccd';x.fillRect(0,0,64,256);
  const e=cvs(64,256),ex=e.getContext('2d');ex.fillStyle='#000';ex.fillRect(0,0,64,256);
@@ -769,7 +824,9 @@ function updSky(){const h=hour;const el=Math.sin((h-6)/24*Math.PI*2);const day=c
 
 /* ---- Döngü ---- */
 const clock=new THREE.Clock();let running=false,elapsed=0,menuOrbit=true;
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+let lastRender=0,frameBudget=1000/(Q.fps||30),lastVisible=true;
+document.addEventListener('visibilitychange',()=>{lastVisible=!document.hidden;});
+function frame(now=performance.now()){requestAnimationFrame(frame);if(document.hidden)return;if(now-lastRender<frameBudget)return;const raw=(now-lastRender)/1000;lastRender=now;const dt=Math.min(raw||clock.getDelta(),.05);elapsed+=dt;
  if(fly){fly.s=Math.min(1,fly.s+dt/1.3);const e=1-Math.pow(1-fly.s,3);ctl.target.lerpVectors(fly.t0,fly.t1,e);cam.position.lerpVectors(fly.p0,fly.p1,e);if(fly.s>=1)fly=null;}
  if(menuOrbit&&!fly){const T=ctl.target,a=.035*dt;const dx=cam.position.x-T.x,dz=cam.position.z-T.z;cam.position.x=T.x+dx*Math.cos(a)-dz*Math.sin(a);cam.position.z=T.z+dx*Math.sin(a)+dz*Math.cos(a);}
  ctl.update();
@@ -777,7 +834,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  hour=(hour+dt*[0,1,3][PLAY]*24/180)%24;updSky();updCars(dt,hour);updTrains(dt);updClose(dt,elapsed);cityFrame(dt);
  for(const g of cranes.children)g.rotation.y+=dt*g.userData.spin;
  updLabels();ren.render(scene,cam);}
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight,false);});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setPixelRatio(Math.min(devicePixelRatio||1,Q.pr));ren.setSize(innerWidth,innerHeight,false);});
 
 /* ---- Seçme (dokunma) ---- */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
