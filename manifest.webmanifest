@@ -1,0 +1,17 @@
+{
+  "name": "MEGAKENT — İstanbul Şehir Yönetimi",
+  "short_name": "MEGAKENT",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0e11",
+  "theme_color": "#0b0e11",
+  "description": "Ücretsiz 3D İstanbul şehir yönetimi simülasyonu.",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
